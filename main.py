@@ -1,3 +1,5 @@
+import json
+
 products = [
     {
     
@@ -28,7 +30,7 @@ def search_products(products, search):
 def add_product(products):
 
     name = input("\nEnter product name: ")
-    price = input("Enter price of product: ")
+    price = float(input("Enter price of product: "))
     retailer = input("Enter retailer of this product: ")
     new_product = {
         "name": name,
@@ -37,6 +39,15 @@ def add_product(products):
     }
     products.append(new_product)
     print("Product added")
+    save_products(products)
+
+def save_products(products):
+    with open("products.json", "w") as file:
+        json.dump(products, file, indent=4)
+
+def load_products():
+    with open("products.json", "r") as file:
+        return json.load(file)
 
 def display_products(products):
     for product in products:
@@ -44,6 +55,8 @@ def display_products(products):
         print(f"Product: {product['name']}")
         print(f"Product: {product['price']}")
         print(f"Product: {product['retailer']}")
+
+prodcuts = load_products()
 
 while True:
     print()
@@ -59,7 +72,7 @@ while True:
 
     if choice == 1:
         search = input("What product are you looking for?: ")
-        search_products(search)
+        search_products(products, search)
 
     elif choice == 2:
         add_product(products)
