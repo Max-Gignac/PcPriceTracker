@@ -45,6 +45,59 @@ def display_products(products):
         print(f"Price: ${product['price']}")
         print(f"Retailer: {product['retailer']}")
 
+def update_price(products):
+    search = input("What product do you want to update? ")
+
+    for product in products:
+        if search.lower() in product["name"].lower():
+
+            old_price = product["price"]
+
+            print(f"Current price: ${old_price}")
+            
+            
+            while True:
+                try:
+                    new_price = float(input("Enter new price: "))
+                    break
+                except ValueError:
+                    print("Invalid input. Please enter a valid number for the price.")
+            product["price"] = new_price
+            product["price_history"].append(new_price)
+
+            difference = new_price - old_price
+            if difference < 0:
+                print(f"Price decreased by ${abs(difference)}")
+            elif difference > 0:
+                print(f"Price increased by ${difference}")
+
+            else:
+                print("Price remains the same.")
+
+            save_products(products)
+
+            print("Price updated successfully.")
+            return
+    print("Product not found.")
+
+
+def show_price_history(products):
+    search = input("What product do you want to check? ")
+
+    for product in products:
+        if search.lower() in product["name"].lower():
+            history = product ["price_history"]
+
+            print()
+            print(f"Product: {product['name']}")
+            print(f"Current Price: ${product['price']}")
+            print(f"Lowest Price: ${min(history)}")
+            print(f"Highest Price: ${max(history)}")
+
+            return
+        
+    print("Product not found.")
+        
 products = load_products()
 
 while True:
@@ -55,7 +108,9 @@ while True:
     print("1. Search all products")
     print("2. Add a product")
     print("3. View all products")
-    print("4. Exit")
+    print("4. Update product price")
+    print("5. Show price history")
+    print("6. Exit")
 
     choice = int(input("Provide an input: "))
 
@@ -73,7 +128,15 @@ while True:
         time.sleep(2)
 
     elif choice == 4:
-        break
+        update_price(products)
+        time.sleep(2)
 
+    elif choice == 5:
+        show_price_history(products)
+        time.sleep(2)
+
+    elif choice == 6:
+        break
+    
     else:
         print("Invalid input please re-enter: ")

@@ -2,22 +2,34 @@
     {
         "name": "AMD 9070 xt",
         "price": 699.99,
-        "retailer": "NewEgg"
+        "retailer": "NewEgg",
+        "price_history": [
+            699.99
+        ]
     },
     {
-    
         "name": "RTX 5070",
-        "price": 1499.98,
-        "retailer": "Canada Computers"
+        "price": 1679.99,
+        "retailer": "Canada Computers",
+        "price_history": [
+            1629.99,
+            1679.99
+        ]
     },
     {
         "name": "Ryzen 7 9800x3d",
         "price": 599.99,
-        "retailer": "Canada Computers"
+        "retailer": "Canada Computers",
+        "price_history": [
+            599.99
+        ]
     },
     {
-        "name": "Corsair Vengence ram 32gb DDR5",
+        "name": "Corsair Vengeance ram 32gb DDR5",
         "price": 399.99,
-        "retailer": "Canada Computers"
+        "retailer": "Canada Computers",
+        "price_history": [
+            399.99
+        ]
     }
 ]
