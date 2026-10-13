@@ -1,5 +1,10 @@
 [
     {
+        "name": "AMD 9070 xt",
+        "price": 699.99,
+        "retailer": "NewEgg"
+    },
+    {
     
         "name": "RTX 5070",
         "price": 1499.98,

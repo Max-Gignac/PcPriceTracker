@@ -1,23 +1,5 @@
 import json
-
-products = [
-    {
-    
-        "name": "RTX 5070",
-        "price": 1499.98,
-        "retailer": "Canada Computers"
-    },
-    {
-        "name": "Ryzen 7 9800x3d",
-        "price": 599.99,
-        "retailer": "Canada Computers"
-    },
-    {
-        "name": "Corsair Vengence ram 32gb DDR5",
-        "price": 399.99,
-        "retailer": "Canada Computers"
-    }
-]
+import time
 
 def search_products(products, search):
     for product in products:
@@ -30,7 +12,14 @@ def search_products(products, search):
 def add_product(products):
 
     name = input("\nEnter product name: ")
-    price = float(input("Enter price of product: "))
+
+    while True:
+        try:
+            price = float(input("Enter price of product: "))
+            break
+        except ValueError:
+            print("Invalid input. Please enter a valid number for the price.")
+            
     retailer = input("Enter retailer of this product: ")
     new_product = {
         "name": name,
@@ -39,7 +28,7 @@ def add_product(products):
     }
     products.append(new_product)
     print("Product added")
-    #save_products(products)
+    save_products(products)
 
 def save_products(products):
     with open("products.json", "w") as file:
@@ -53,8 +42,8 @@ def display_products(products):
     for product in products:
         print()
         print(f"Product: {product['name']}")
-        print(f"Product: {product['price']}")
-        print(f"Product: {product['retailer']}")
+        print(f"Price: ${product['price']}")
+        print(f"Retailer: {product['retailer']}")
 
 products = load_products()
 
@@ -73,12 +62,15 @@ while True:
     if choice == 1:
         search = input("What product are you looking for?: ")
         search_products(products, search)
-
+        time.sleep(2)
+        
     elif choice == 2:
         add_product(products)
+        time.sleep(2)
 
     elif choice == 3:
         display_products(products)
+        time.sleep(2)
 
     elif choice == 4:
         break
