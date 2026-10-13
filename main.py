@@ -23,9 +23,9 @@ def search_products(products, search):
     for product in products:
         if search.lower() in product["name"].lower():
             print()
-            print(product["name"])
-            print(f"Price: ${product["price"]}")
-            print(f"Retailer: {product["retailer"]}")
+            print(product['name'])
+            print(f"Price: ${product['price']}")
+            print(f"Retailer: {product['retailer']}")
 
 def add_product(products):
 
@@ -39,7 +39,7 @@ def add_product(products):
     }
     products.append(new_product)
     print("Product added")
-    save_products(products)
+    #save_products(products)
 
 def save_products(products):
     with open("products.json", "w") as file:
@@ -56,7 +56,7 @@ def display_products(products):
         print(f"Product: {product['price']}")
         print(f"Product: {product['retailer']}")
 
-prodcuts = load_products()
+products = load_products()
 
 while True:
     print()
@@ -68,7 +68,7 @@ while True:
     print("3. View all products")
     print("4. Exit")
 
-    choice = input("Provide an input: ")
+    choice = int(input("Provide an input: "))
 
     if choice == 1:
         search = input("What product are you looking for?: ")

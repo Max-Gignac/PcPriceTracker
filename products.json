@@ -1,1 +1,18 @@
-[]
+[
+    {
+    
+        "name": "RTX 5070",
+        "price": 1499.98,
+        "retailer": "Canada Computers"
+    },
+    {
+        "name": "Ryzen 7 9800x3d",
+        "price": 599.99,
+        "retailer": "Canada Computers"
+    },
+    {
+        "name": "Corsair Vengence ram 32gb DDR5",
+        "price": 399.99,
+        "retailer": "Canada Computers"
+    }
+]
