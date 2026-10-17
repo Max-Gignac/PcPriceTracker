@@ -80,7 +80,6 @@ def update_price(products):
             return
     print("Product not found.")
 
-
 def show_price_history(products):
     search = input("What product do you want to check? ")
 
@@ -88,11 +87,24 @@ def show_price_history(products):
         if search.lower() in product["name"].lower():
             history = product ["price_history"]
 
+            current_price = product["price"]
+            lowest_price = min(history)
+            highest_price = max(history)
+
+            savings = highest_price - current_price
+
             print()
             print(f"Product: {product['name']}")
-            print(f"Current Price: ${product['price']}")
-            print(f"Lowest Price: ${min(history)}")
-            print(f"Highest Price: ${max(history)}")
+            print(f"Current Price: ${product['price']:.2f}")
+            print(f"Lowest Price: ${min(history):.2f}")
+            print(f"Highest Price: ${max(history):.2f}")
+
+            if savings > 0:
+                print(f"You can save ${savings:.2f} if you buy now!")
+            elif savings == 0:
+                print("No savings available.")
+            else:
+                print(f"Current price is ${abs(savings):.2f} higher than the highest price.")
 
             return
         
