@@ -1,5 +1,5 @@
 ﻿from decimal import Decimal
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
 from app.db import get_connection
 
@@ -30,25 +30,48 @@ def health():
 
 
 @app.get("/products")
-def list_products():
+def list_products(
+    category: str | None = Query(default=None, min_length=1),
+    search: str | None = Query(default=None, min_length=1),
+    in_stock: bool | None = None,
+):
+    conditions: list[str] = []
+    params: list[object] = []
+
+    if category:
+        conditions.append("p.category ILIKE %s")
+        params.append(category.strip())
+
+    if search:
+        conditions.append("(p.name ILIKE %s OR l.retailer ILIKE %s)")
+        pattern = f"%{search.strip()}%"
+        params.extend([pattern, pattern])
+
+    if in_stock is not None:
+        conditions.append("l.in_stock = %s")
+        params.append(in_stock)
+
+    where_sql = f"WHERE {' AND '.join(conditions)}" if conditions else ""
+
+    query = f"""
+        SELECT
+            p.id AS product_id,
+            p.name,
+            p.category,
+            l.id AS listing_id,
+            l.retailer,
+            l.current_price,
+            l.in_stock,
+            l.url
+        FROM products p
+        LEFT JOIN listings l ON l.product_id = p.id
+        {where_sql}
+        ORDER BY p.name, l.retailer;
+    """
+
     with get_connection() as conn:
         with conn.cursor() as cur:
-            cur.execute(
-                """
-                SELECT
-                    p.id AS product_id,
-                    p.name,
-                    p.category,
-                    l.id AS listing_id,
-                    l.retailer,
-                    l.current_price,
-                    l.in_stock,
-                    l.url
-                FROM products p
-                LEFT JOIN listings l ON l.product_id = p.id
-                ORDER BY p.name, l.retailer;
-                """
-            )
+            cur.execute(query, params)
             rows = cur.fetchall()
     return {"products": rows}
 
