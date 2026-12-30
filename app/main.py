@@ -11,6 +11,15 @@ class SnapshotCreate(BaseModel):
     in_stock: bool | None = None
 
 
+class ListingCreate(BaseModel):
+    product_name: str = Field(..., min_length=1)
+    category: str | None = None
+    retailer: str = Field(..., min_length=1)
+    url: str | None = None
+    price: Decimal = Field(..., gt=0)
+    in_stock: bool = True
+
+
 @app.get("/health")
 def health():
     with get_connection() as conn:
@@ -68,6 +77,61 @@ def listing_history(listing_id: int):
             snapshots = cur.fetchall()
 
     return {"listing": listing, "history": snapshots}
+
+
+@app.post("/listings", status_code=201)
+def create_listing(payload: ListingCreate):
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO products (name, category)
+                VALUES (%s, %s)
+                ON CONFLICT (name) DO UPDATE
+                    SET category = COALESCE(EXCLUDED.category, products.category)
+                RETURNING id, name, category;
+                """,
+                (payload.product_name.strip(), payload.category),
+            )
+            product = cur.fetchone()
+
+            cur.execute(
+                """
+                INSERT INTO listings (product_id, retailer, url, current_price, in_stock)
+                VALUES (%s, %s, %s, %s, %s)
+                ON CONFLICT (product_id, retailer) DO NOTHING
+                RETURNING id, product_id, retailer, url, current_price, in_stock, last_checked;
+                """,
+                (
+                    product["id"],
+                    payload.retailer.strip(),
+                    payload.url,
+                    payload.price,
+                    payload.in_stock,
+                ),
+            )
+            listing = cur.fetchone()
+            if not listing:
+                raise HTTPException(
+                    status_code=409,
+                    detail="Listing for this product and retailer already exists",
+                )
+
+            cur.execute(
+                """
+                INSERT INTO price_snapshots (listing_id, price)
+                VALUES (%s, %s)
+                RETURNING id, price, recorded_at;
+                """,
+                (listing["id"], payload.price),
+            )
+            initial_snapshot = cur.fetchone()
+
+    return {
+        "product": product,
+        "listing": listing,
+        "initial_snapshot": initial_snapshot,
+    }
 
 
 @app.post("/listings/{listing_id}/snapshots", status_code=201)
