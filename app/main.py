@@ -193,3 +193,16 @@ def create_snapshot(listing_id: int, payload: SnapshotCreate):
             )
 
     return {"snapshot": snapshot}
+
+
+@app.delete("/listings/{listing_id}", status_code=204)
+def delete_listing(listing_id: int):
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "DELETE FROM listings WHERE id = %s RETURNING id;",
+                (listing_id,),
+            )
+            deleted = cur.fetchone()
+            if not deleted:
+                raise HTTPException(status_code=404, detail="Listing not found")
