@@ -121,7 +121,6 @@ The tests use a fake database connection, so Docker does not need to be running.
 
 ## Limitations and next steps
 
-- Price checks are run by hand. Scheduling them is the next step.
+- Price checks are run by hand scheduling them is the next step.
 - There are no price-drop alerts yet.
 - Only pages with JSON-LD price data can be read, and some stores block automated requests.
-- Parser tests using saved sample pages would help catch breakage.
