@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PC Price Tracker</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #4ade80;
+    }
+    body {
+      margin: 0;
+      padding: 2rem;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .container { max-width: 1000px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    h1 { margin: 0; font-size: 1.5rem; }
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 0.5rem 0.9rem;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 0.85rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-size: 0.85rem; text-transform: uppercase; }
+    tr:last-child td { border-bottom: none; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .price { color: var(--green); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    #history-panel {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>PC Price Tracker</h1>
+      <button onclick="loadProducts()">Refresh</button>
+    </header>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Product</th>
+          <th>Retailer</th>
+          <th>Current Price</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="rows">
+        <tr><td colspan="5" class="muted">Loading listings...</td></tr>
+      </tbody>
+    </table>
+
+    <div id="history-panel">
+      <h2 id="history-title" style="margin-top:0; font-size:1.1rem;"></h2>
+      <ul id="history-list" style="margin:0; padding-left:1.25rem;"></ul>
+    </div>
+  </div>
+
+  <script>
+    async function loadProducts() {
+      const tbody = document.getElementById("rows");
+      try {
+        const res = await fetch("/products");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const products = data.products || [];
+
+        if (products.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="muted">No listings tracked yet.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = products.map(p => {
+          const price = p.current_price != null ? `$${Number(p.current_price).toFixed(2)}` : "—";
+          const link = p.url
+            ? `<a href="${p.url}" target="_blank" rel="noopener">Open</a>`
+            : `<span class="muted">No URL</span>`;
+          return `
+            <tr>
+              <td>${p.listing_id ?? p.id ?? ""}</td>
+              <td>${p.name ?? "Unnamed"}</td>
+              <td>${p.retailer ?? "—"}</td>
+              <td class="price">${price}</td>
+              <td>
+                ${link} ·
+                <a href="#" onclick="loadHistory(${p.listing_id ?? p.id}, '${(p.name || "").replace(/'/g, "\\'")}'); return false;">History</a>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" class="muted">Failed to load: ${err.message}</td></tr>`;
+      }
+    }
+
+    async function loadHistory(listingId, name) {
+      const panel = document.getElementById("history-panel");
+      const title = document.getElementById("history-title");
+      const list = document.getElementById("history-list");
+
+      panel.style.display = "block";
+      title.textContent = `Price History — ${name} (#${listingId})`;
+      list.innerHTML = "<li class='muted'>Loading...</li>";
+
+      const res = await fetch(`/listings/${listingId}/history`);
+      const data = await res.json();
+      const history = data.history || [];
+
+      if (history.length === 0) {
+        list.innerHTML = "<li class='muted'>No snapshots recorded yet.</li>";
+        return;
+      }
+
+      list.innerHTML = history.map(h => {
+        const when = new Date(h.recorded_at).toLocaleString();
+        return `<li><strong>$${Number(h.price).toFixed(2)}</strong> — <span class="muted">${when}</span></li>`;
+      }).join("");
+    }
+
+    loadProducts();
+  </script>
+</body>
+</html>

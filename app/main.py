@@ -206,3 +206,12 @@ def delete_listing(listing_id: int):
             deleted = cur.fetchone()
             if not deleted:
                 raise HTTPException(status_code=404, detail="Listing not found")
+
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
+@app.get("/", include_in_schema=False)
+def read_dashboard():
+    return FileResponse("static/index.html")

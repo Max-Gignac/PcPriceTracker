@@ -63,6 +63,8 @@ def run_price_check(dry_run: bool = False) -> None:
         res.raise_for_status()
         products = res.json().get("products", [])
 
+        
+
         for row in products:
             listing_id = row.get("listing_id")
             url = row.get("url")
@@ -72,6 +74,7 @@ def run_price_check(dry_run: bool = False) -> None:
             if not listing_id or not url:
                 continue
 
+            
             print(f"Checking [{listing_id}] {name} @ {retailer}...")
             try:
                 page = client.get(url)
@@ -101,7 +104,7 @@ def run_price_check(dry_run: bool = False) -> None:
                 print(f"  + Recorded snapshot: {payload}")
             else:
                 print(f"  ! API rejected snapshot ({snap_res.status_code}): {snap_res.text}")
-
+        
 
 import argparse
 ...
@@ -114,3 +117,10 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
     run_price_check(dry_run=not args.apply)
+
+    parser.add_argument(
+    "--listing-id",
+    type=int,
+    nargs="+",
+    help="Only check one or more specific listing IDs",
+)
